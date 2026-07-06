@@ -117,18 +117,55 @@ function beginPicking() {
   showScreen('pick');
 }
 
-function onCanvasMouseMove(e) {
+// A single active pointer is tracked so extra touches during a drag
+// (e.g. an accidental second finger) are ignored. Mouse events are
+// always accepted since hover has no concept of "active" contact.
+let activePointerId = null;
+
+function updatePreview(e) {
+  const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
   const color = getPixel(e.clientX, e.clientY);
+
+  // A finger covers the exact point it touches, so on touch input the
+  // preview "loupe" is enlarged and lifted above the fingertip instead
+  // of being centered under it, keeping the sampled color visible.
+  const offsetY = isTouch ? -64 : 0;
+
+  cursorPreview.classList.toggle('touch', isTouch);
   cursorPreview.style.background = rgbToCss(color);
   cursorPreview.style.left = `${e.clientX}px`;
-  cursorPreview.style.top = `${e.clientY}px`;
+  cursorPreview.style.top = `${Math.max(e.clientY + offsetY, 32)}px`;
   cursorPreview.classList.add('visible');
+  return color;
 }
 
-function onCanvasClick(e) {
-  pickedColor = getPixel(e.clientX, e.clientY);
+function onPointerDown(e) {
+  if (e.pointerType !== 'mouse') {
+    if (activePointerId !== null) return;
+    activePointerId = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
+  }
+  updatePreview(e);
+}
+
+function onPointerMove(e) {
+  if (e.pointerType !== 'mouse' && e.pointerId !== activePointerId) return;
+  updatePreview(e);
+}
+
+function onPointerUp(e) {
+  if (e.pointerType !== 'mouse' && e.pointerId !== activePointerId) return;
+  pickedColor = updatePreview(e);
   cursorPreview.classList.remove('visible');
+  activePointerId = null;
   showResult();
+}
+
+function onPointerCancel(e) {
+  if (e.pointerId === activePointerId) {
+    activePointerId = null;
+    cursorPreview.classList.remove('visible');
+  }
 }
 
 function colorDistance(a, b) {
@@ -152,17 +189,19 @@ function showResult() {
 }
 
 function accuracyMessage(accuracy) {
-  if (accuracy >= 95) return 'Идеальное попадание!';
-  if (accuracy >= 85) return 'Отличная память на цвета';
-  if (accuracy >= 70) return 'Неплохо, почти в точку';
-  if (accuracy >= 50) return 'Довольно близко';
-  return 'Есть куда расти';
+  if (accuracy >= 95) return 'Perfect match!';
+  if (accuracy >= 85) return 'Great color memory';
+  if (accuracy >= 70) return 'Pretty close guess';
+  if (accuracy >= 50) return 'Fairly close';
+  return 'Room to improve';
 }
 
 startBtn.addEventListener('click', startRound);
 retryBtn.addEventListener('click', startRound);
-canvas.addEventListener('mousemove', onCanvasMouseMove);
-canvas.addEventListener('click', onCanvasClick);
+canvas.addEventListener('pointerdown', onPointerDown);
+canvas.addEventListener('pointermove', onPointerMove);
+canvas.addEventListener('pointerup', onPointerUp);
+canvas.addEventListener('pointercancel', onPointerCancel);
 window.addEventListener('resize', sizeCanvas);
 
 sizeCanvas();
