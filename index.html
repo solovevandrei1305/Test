@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Цветовая память</title>
+<title>Color Memory</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,15 +11,15 @@
 
   <section id="step-start" class="screen active">
     <div class="card">
-      <h1>Цветовая память</h1>
-      <p class="subtitle">Запомните цвет, затем найдите его на экране по памяти. Посмотрим, насколько точна ваша память на цвета.</p>
-      <button id="start-btn" class="apple-button">Начать</button>
+      <h1 class="large-title">Color Memory</h1>
+      <p class="subtitle">Memorize a color, then find it on screen from memory. Let's see how accurate your color memory is.</p>
+      <button id="start-btn" class="apple-button">Start</button>
     </div>
   </section>
 
   <section id="step-memorize" class="screen">
     <div class="card">
-      <h1>Запомните этот цвет</h1>
+      <h1 class="title">Memorize this color</h1>
       <div id="memorize-swatch" class="swatch big"></div>
       <div class="timer-ring">
         <svg viewBox="0 0 100 100">
@@ -33,28 +33,28 @@
 
   <section id="step-pick" class="screen">
     <canvas id="picker-canvas"></canvas>
-    <div class="pick-hint">Кликните там, где, по-вашему, находился тот цвет</div>
+    <div class="pick-hint">Drag to preview, release where you remember the color</div>
     <div id="cursor-preview" class="cursor-preview"></div>
   </section>
 
   <section id="step-result" class="screen">
     <div class="card result-card">
-      <h1>Результат</h1>
+      <h1 class="title">Result</h1>
       <div class="compare">
         <div class="compare-item">
           <div id="result-original" class="swatch medium"></div>
-          <span>Исходный цвет</span>
+          <span>Original</span>
         </div>
         <div class="compare-item">
           <div id="result-picked" class="swatch medium"></div>
-          <span>Ваш выбор</span>
+          <span>Your pick</span>
         </div>
       </div>
       <div class="accuracy">
         <div class="accuracy-value" id="accuracy-value">0%</div>
-        <div class="accuracy-label" id="accuracy-label">точность совпадения</div>
+        <div class="accuracy-label" id="accuracy-label">match accuracy</div>
       </div>
-      <button id="retry-btn" class="apple-button">Ещё раз</button>
+      <button id="retry-btn" class="apple-button">Try Again</button>
     </div>
   </section>
 
